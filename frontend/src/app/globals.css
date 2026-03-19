@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #fdf6fb;
+  --color-bg-secondary: rgba(255, 255, 255, 0.8);
+  --color-bg-card: #ffffff;
+  --color-bg-hover: #fce8f5;
+  --color-accent: #c87aac;
+  --color-accent-hover: #b5699b;
+  --color-accent-light: #f5a8d8;
+  --color-text-primary: #3a2840;
+  --color-text-secondary: #8a6880;
+  --color-text-muted: #b87aaa;
+  --color-border: #f0d8ee;
+  --color-rating-green: #7ac894;
+  --color-rating-yellow: #e0c87a;
+  --color-rating-red: #d98a8a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: "Quicksand", system-ui, -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fdf6fb;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #f0d8ee;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4a8cc;
+}
+
+.anime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .anime-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pastel-btn {
+  padding: 11px 28px;
+  background: linear-gradient(135deg, #f5a8d8, #c87aac);
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.pastel-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.pastel-btn:disabled {
+  opacity: 0.5;
+}
+
+.pastel-btn-outline {
+  padding: 10px 24px;
+  background: transparent;
+  border: 1.5px solid #f0d8ee;
+  border-radius: 999px;
+  color: #c87aac;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.pastel-btn-outline:hover {
+  background: #fce8f5;
+  border-color: #c87aac;
+}

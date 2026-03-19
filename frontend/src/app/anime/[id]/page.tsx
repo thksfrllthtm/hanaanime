@@ -1,0 +1,207 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Star, Calendar, Film, Clock, Play, Users } from "lucide-react";
+import { getAnimeByUrl, getRatingColor, getSeasonName, fixUrl, type AnimeDetail } from "@/lib/yummyanime";
+import { WatchlistButton } from "@/components/WatchlistButton";
+import { Screenshots } from "@/components/Screenshots";
+import { getAverageRating } from "@/components/RatingUtils";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps) {
+  const { id } = await params;
+  try {
+    const anime = await getAnimeByUrl(id);
+    return {
+      title: `${anime.title} — HanaAnime`,
+      description: anime.description?.slice(0, 160),
+    };
+  } catch {
+    return { title: "Аниме — HanaAnime" };
+  }
+}
+
+export default async function AnimePage({ params }: PageProps) {
+  const { id } = await params;
+  let anime: AnimeDetail;
+
+  try {
+    anime = await getAnimeByUrl(id, true);
+  } catch {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="text-center">
+          <h1 className="mb-2 text-2xl font-bold text-text-primary">Аниме не найдено</h1>
+          <p className="mb-4 text-text-muted">Тайтл не найден или произошла ошибка.</p>
+          <Link href="/catalog" className="text-accent font-semibold hover:underline">Вернуться в каталог</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const score = getAverageRating(anime.rating); // 👈 исправлено
+  const totalEpisodes = anime.episodes?.count || 0;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="flex flex-col gap-8 lg:flex-row">
+        <div className="shrink-0">
+          <div className="relative mx-auto w-64 overflow-hidden rounded-2xl border border-border shadow-lg shadow-accent-light/10 lg:mx-0">
+            <Image
+              src={fixUrl(anime.poster?.huge || anime.poster?.big)}
+              alt={anime.title}
+              width={256}
+              height={360}
+              className="w-full object-cover"
+              priority
+            />
+          </div>
+
+          <div className="mt-4 flex flex-col gap-2">
+            <Link href={`/watch/${anime.anime_id}`} className="pastel-btn justify-center">
+              <Play size={16} />
+              Смотреть
+            </Link>
+
+            <WatchlistButton
+              animeId={anime.anime_id}
+              title={anime.title}
+              image={fixUrl(anime.poster?.big)}
+              totalEpisodes={totalEpisodes}
+            />
+          </div>
+        </div>
+
+        <div className="flex-1">
+          <h1 className="mb-1 text-3xl font-bold text-text-primary">{anime.title}</h1>
+          {anime.other_titles && anime.other_titles.length > 0 && (
+            <p className="mb-4 text-sm text-text-muted">{anime.other_titles.join(" / ")}</p>
+          )}
+
+          <div className="mb-6 flex flex-wrap items-center gap-3">
+            {score > 0 && (
+              <div className="flex items-center gap-2 rounded-full border border-border bg-bg-card px-4 py-2">
+                <Star size={16} className="fill-accent-light text-accent-light" />
+                <span className={`text-lg font-bold ${getRatingColor(score)}`}>
+                  {score.toFixed(2)}
+                </span>
+              </div>
+            )}
+            <span className={`rounded-full px-3 py-1.5 text-sm font-bold ${
+              anime.anime_status.alias === "ongoing" ? "bg-accent-light/20 text-accent" :
+              anime.anime_status.alias === "announcement" ? "bg-[#e8f0fc] text-[#6a7ab8]" :
+              "bg-bg-hover text-text-secondary"
+            }`}>
+              {anime.anime_status.title}
+            </span>
+            {anime.min_age && (
+              <span className="rounded-full bg-bg-hover px-3 py-1.5 text-sm text-text-secondary">
+                {anime.min_age.title_long}
+              </span>
+            )}
+          </div>
+
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <InfoBlock icon={<Film size={16} />} label="Тип" value={anime.type.name} />
+            <InfoBlock
+              icon={<Clock size={16} />}
+              label="Эпизоды"
+              value={anime.episodes ? `${anime.episodes.aired} / ${anime.episodes.count || "?"}` : "—"}
+            />
+            <InfoBlock icon={<Calendar size={16} />} label="Год" value={`${anime.year}`} />
+          </div>
+
+          {anime.season > 0 && (
+            <div className="mb-4">
+              <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-secondary">
+                {getSeasonName(anime.season)} {anime.year}
+              </span>
+            </div>
+          )}
+
+          {anime.genres && anime.genres.length > 0 && (
+            <div className="mb-6">
+              <h3 className="mb-2 text-sm font-bold text-text-muted">Жанры</h3>
+              <div className="flex flex-wrap gap-2">
+                {anime.genres.map((g) => (
+                  <Link
+                    key={g.value}
+                    href={`/catalog?genres=${g.href}`}
+                    className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:bg-accent/10 hover:text-accent"
+                  >
+                    {g.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {anime.studios && anime.studios.length > 0 && (
+            <div className="mb-6">
+              <h3 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-text-muted">
+                <Users size={14} />
+                Студия
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {anime.studios.map((s) => (
+                  <span key={s.id} className="text-sm text-text-secondary">{s.title}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {anime.description && (
+            <div className="mb-6">
+              <h3 className="mb-2 text-sm font-bold text-text-muted">Описание</h3>
+              <p className="text-sm leading-relaxed text-text-secondary">{anime.description}</p>
+            </div>
+          )}
+
+          {(anime.rating.shikimori_rating ?? anime.rating.myanimelist_rating ?? anime.rating.kp_rating) ? (
+            <div className="mb-6 flex flex-wrap gap-3">
+              {(anime.rating.shikimori_rating ?? 0) > 0 && (
+                <span className="rounded-full border border-border bg-bg-card px-3 py-1.5 text-xs text-text-muted">
+                  Shikimori: {anime.rating.shikimori_rating?.toFixed(2)}
+                </span>
+              )}
+              {(anime.rating.myanimelist_rating ?? 0) > 0 && (
+                <span className="rounded-full border border-border bg-bg-card px-3 py-1.5 text-xs text-text-muted">
+                  MAL: {anime.rating.myanimelist_rating?.toFixed(2)}
+                </span>
+              )}
+              {(anime.rating.kp_rating ?? 0) > 0 && (
+                <span className="rounded-full border border-border bg-bg-card px-3 py-1.5 text-xs text-text-muted">
+                  КиноПоиск: {anime.rating.kp_rating?.toFixed(2)}
+                </span>
+              )}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <Screenshots screenshotsData={anime.random_screenshots || []} />
+      <div className="mt-8 text-center">
+        <Link href={`/watch/${anime.anime_id}`} className="pastel-btn">
+          <Play size={18} />
+          Перейти к просмотру
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function InfoBlock({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-bg-card p-3">
+      <div className="mb-1 flex items-center gap-1.5 text-text-muted">
+        {icon}
+        <span className="text-xs font-semibold">{label}</span>
+      </div>
+      <div className="text-sm font-bold text-text-primary">{value}</div>
+    </div>
+  );
+}
